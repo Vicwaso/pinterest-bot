@@ -12,13 +12,12 @@ from config import OUTPUT_DIR
 PIN_WIDTH = 1000
 PIN_HEIGHT = 1500
 
-# --- Brand colors: adjust to match SwiftInk's actual palette ---
 BRAND_PRIMARY = (17, 24, 39)      # near-black
 BRAND_ACCENT = (99, 102, 241)     # indigo — swap for your real brand color
 TEXT_LIGHT = (255, 255, 255)
 
-FONT_PATH_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_PATH_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+FONT_PATH_BOLD = "C:/Windows/Fonts/arialbd.ttf"
+FONT_PATH_REGULAR = "C:/Windows/Fonts/arial.ttf"
 
 
 def _load_font(path, size):
