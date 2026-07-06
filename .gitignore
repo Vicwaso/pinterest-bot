@@ -1,0 +1,10 @@
+# secrets - never commit these
+.env
+
+# generated images / local data
+generated_pins/*.png
+post_history.json
+
+# python
+__pycache__/
+*.pyc
