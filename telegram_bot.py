@@ -10,13 +10,20 @@ Commands:
 This bot never posts anything anywhere — it only generates and sends you
 content. Only responds to your own TELEGRAM_CHAT_ID.
 
+Runs a tiny Flask health-check server alongside the bot so it can be
+deployed as a free Render Web Service (Background Workers are paid-only).
+An external uptime pinger hits the health-check URL every few minutes to
+stop Render from putting it to sleep.
+
 Run with: python3 telegram_bot.py
 """
 
 import json
 import os
+import threading
 import uuid
 
+from flask import Flask
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ContextTypes
 
@@ -26,6 +33,19 @@ from image_generator import build_pin_image
 
 HISTORY_FILE = os.path.join(os.path.dirname(__file__), "post_history.json")
 PENDING = {}
+
+# --- tiny web server just so Render treats this as a Web Service ---
+flask_app = Flask(__name__)
+
+
+@flask_app.route("/")
+def health_check():
+    return "Pinterest bot is alive."
+
+
+def run_flask():
+    port = int(os.environ.get("PORT", 10000))
+    flask_app.run(host="0.0.0.0", port=port)
 
 
 def _load_history() -> list[str]:
@@ -142,6 +162,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 def main():
+    # run the health-check web server in a background thread
+    threading.Thread(target=run_flask, daemon=True).start()
+
     app = ApplicationBuilder().token(TELEGRAM_BOT_TOKEN).build()
     app.add_handler(CommandHandler("new", new_pin))
     app.add_handler(CallbackQueryHandler(button_handler))
